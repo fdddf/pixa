@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -50,13 +51,16 @@ func TestSaveAndLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The file holds a credential and must not be world-readable.
+	// The file holds a credential and must not be world-readable. Windows
+	// does not implement Unix permission bits, so it always reports 0666.
 	info, err := os.Stat(filepath.Join(dir, "config.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if perm := info.Mode().Perm(); perm != 0o600 {
-		t.Errorf("config mode = %o, want 600", perm)
+	if runtime.GOOS != "windows" {
+		if perm := info.Mode().Perm(); perm != 0o600 {
+			t.Errorf("config mode = %o, want 600", perm)
+		}
 	}
 
 	got, err := Load()
