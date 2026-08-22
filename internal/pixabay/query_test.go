@@ -1,6 +1,7 @@
 package pixabay
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -158,5 +159,66 @@ func TestQueryKeep(t *testing.T) {
 	}
 	if (Query{MaxSeconds: 5}).Keep(clip) {
 		t.Error("12s clip should fail a 5s maximum")
+	}
+}
+
+func TestSummary(t *testing.T) {
+	tests := []struct {
+		name string
+		q    Query
+		want []string
+		omit []string
+	}{
+		{
+			name: "width only does not imply a height",
+			q:    Query{MinWidth: 1200},
+			want: []string{"min-w:1200"},
+			omit: []string{"min-h", "x0"},
+		},
+		{
+			name: "height only",
+			q:    Query{MinHeight: 800},
+			want: []string{"min-h:800"},
+			omit: []string{"min-w"},
+		},
+		{
+			name: "both",
+			q:    Query{MinWidth: 1200, MinHeight: 800},
+			want: []string{"min-w:1200", "min-h:800"},
+		},
+		{
+			name: `"all" is the default and is not worth showing`,
+			q:    Query{ImageType: "all", Orientation: "all", Order: "popular"},
+			want: []string{"order:popular"},
+			omit: []string{"all"},
+		},
+		{
+			name: "video filters",
+			q:    Query{Kind: KindVideo, VideoType: "film", MinSeconds: 5, MaxSeconds: 30, ExcludeAI: true},
+			want: []string{"type:film", "dur:5-30s", "no-ai"},
+		},
+		{
+			name: "no filters",
+			q:    Query{},
+			want: nil,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := tc.q.Summary()
+			for _, w := range tc.want {
+				if !strings.Contains(got, w) {
+					t.Errorf("Summary() = %q, want it to contain %q", got, w)
+				}
+			}
+			for _, o := range tc.omit {
+				if strings.Contains(got, o) {
+					t.Errorf("Summary() = %q, want it to omit %q", got, o)
+				}
+			}
+			if len(tc.want) == 0 && got != "" {
+				t.Errorf("Summary() = %q, want empty", got)
+			}
+		})
 	}
 }

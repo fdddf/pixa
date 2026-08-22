@@ -275,8 +275,13 @@ func (q Query) Summary() string {
 	add("colors", q.Colors)
 	add("lang", q.Lang)
 	add("order", q.Order)
-	if q.MinWidth > 0 || q.MinHeight > 0 {
-		parts = append(parts, fmt.Sprintf("min:%dx%d", q.MinWidth, q.MinHeight))
+	// Reported separately: "min:1200x0" reads like a height of zero was asked
+	// for, when only a width was.
+	if q.MinWidth > 0 {
+		parts = append(parts, fmt.Sprintf("min-w:%d", q.MinWidth))
+	}
+	if q.MinHeight > 0 {
+		parts = append(parts, fmt.Sprintf("min-h:%d", q.MinHeight))
 	}
 	if q.EditorsChoice {
 		parts = append(parts, "editors")

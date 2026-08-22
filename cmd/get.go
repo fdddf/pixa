@@ -129,8 +129,16 @@ func runGet(cmd *cobra.Command, args []string) error {
 	d.Overwrite = flagOverwrite
 	d.DryRun = flagDryRun
 
-	// Progress goes to stderr so --json stdout stays clean and pipeable.
+	// Progress goes to stderr so --json stdout stays clean and pipeable, and
+	// is only drawn on a terminal, where the carriage returns make sense.
 	interactive := !flagQuiet && !flagJSON && isatty.IsTerminal(os.Stderr.Fd())
+	// clearLine erases an in-progress percentage so a finished-file line does
+	// not land on top of it.
+	clearLine := ""
+	if interactive {
+		clearLine = "\r\033[K"
+	}
+
 	var mu sync.Mutex
 	seen := 0
 	if !flagQuiet && !flagJSON {
@@ -138,7 +146,7 @@ func runGet(cmd *cobra.Command, args []string) error {
 			mu.Lock()
 			defer mu.Unlock()
 			seen++
-			fmt.Fprintf(os.Stderr, "%s\n", formatResultLine(seen, len(items), r))
+			fmt.Fprintf(os.Stderr, "%s%s\n", clearLine, formatResultLine(seen, len(items), r))
 		}
 	}
 	if interactive {
@@ -157,9 +165,7 @@ func runGet(cmd *cobra.Command, args []string) error {
 	}
 
 	results, runErr := d.Run(ctx, items)
-	if interactive {
-		fmt.Fprint(os.Stderr, "\r\033[K")
-	}
+	fmt.Fprint(os.Stderr, clearLine)
 
 	if flagJSON {
 		return writeJSON(out, q, dir, items, results)

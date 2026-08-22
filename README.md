@@ -6,26 +6,7 @@ preview them in place, and pull down exactly the ones you want.
 Built for filling an app with realistic test assets: point it at a directory,
 grab twenty photos, run it again next week and it only fetches what's new.
 
-```
-pixa  [images]                                    500 of 40359 hits reachable · page 1/9
-› cat
-filters: orientation:vertical   quality: best   → ./assets
-────────────────────────────────────────────────────────────────────────────────────────
-▸ [✓] 7182671  cat, outdoors, gray cat, feline, nature   854x1280 │ ███████████████████
-  [✓] 1647775  cat, kitten, tree, nature, curious        1280x853 │ ███████████████████
-  [ ] 8618301  simba, animal, nature, cat, portrait      1280x851 │ ███████████████████
-  [ ] 8105667  cats, kittens, pet, young cat, animals    1280x853 │
-  [ ] 5628953  cat, cat tongue, cat eyes, mackerel       1280x853 │ id      7182671
-  [ ] 3059075  cat, red cat, cat's eyes, animal          1280x848 │ by      TEREX12
-  [ ] 1045782  cat, animal, cat portrait, cat's eyes     1280x874 │ stats   63468↓ 197♥
-                                                                  │
-                                                                  │ sizes
-                                                                  │ → large 854x1280
-                                                                  │   webformat 427x640
-────────────────────────────────────────────────────────────────────────────────────────
-2 selected
-/ search · ↑↓ move · space select · d download · n/p page · tab img/vid · v quality · q quit
-```
+![pixa browsing and downloading Pixabay images](https://raw.githubusercontent.com/fdddf/pixa/main/demo/demo.gif)
 
 ## Install
 
@@ -180,6 +161,8 @@ Placeholders: `{id}` `{tags}` `{user}` `{kind}` `{type}` `{variant}` `{width}`
 
 ## Scripting
 
+![pixa get downloading, skipping what is already there, and printing credits](https://raw.githubusercontent.com/fdddf/pixa/main/demo/get.gif)
+
 `--json` writes a machine-readable report to stdout; progress goes to stderr, so
 the two never mix.
 
@@ -234,6 +217,14 @@ Media is provided under the
 ```sh
 go test ./...
 go build -o pixa .
+```
+
+The recordings in `demo/` are made with [vhs](https://github.com/charmbracelet/vhs).
+The tapes read the API key from the environment, so they never contain one:
+
+```sh
+PIXABAY_API_KEY=<your key> vhs demo/demo.tape
+PIXABAY_API_KEY=<your key> vhs demo/get.tape
 ```
 
 Layout:
