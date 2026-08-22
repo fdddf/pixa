@@ -50,7 +50,7 @@ Omit the key to be prompted, which keeps it out of your shell history.`,
 
 			// Verify before saving, so a typo surfaces now rather than on the
 			// user's next search.
-			probe := pixabay.New(key, pixabay.WithCache(nil), pixabay.WithUserAgent("pixa/"+Version))
+			probe := pixabay.New(key, pixabay.WithCache(nil), pixabay.WithUserAgent(UserAgent()))
 			if _, err := probe.Search(cmd.Context(), pixabay.Query{Kind: pixabay.KindImage, Q: "test", PerPage: 3}); err != nil {
 				return fmt.Errorf("that key did not work: %w", err)
 			}

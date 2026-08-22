@@ -19,13 +19,6 @@ import (
 	"github.com/fdddf/pixa/internal/preview"
 )
 
-// Version is set at build time by GoReleaser (-X).
-var (
-	Version = "dev"
-	Commit  = "none"
-	Date    = "unknown"
-)
-
 // global flags shared by every subcommand
 var (
 	flagKey      string
@@ -125,7 +118,7 @@ func newClient() (*pixabay.Client, error) {
 	}
 	return pixabay.New(key,
 		pixabay.WithCache(cache),
-		pixabay.WithUserAgent("pixa/"+Version+" (+https://github.com/fdddf/pixa)"),
+		pixabay.WithUserAgent(UserAgent()),
 		pixabay.WithHTTPClient(&http.Client{Timeout: 45 * time.Second}),
 	), nil
 }
@@ -153,16 +146,4 @@ func expandPath(p string) string {
 		return p
 	}
 	return abs
-}
-
-func newVersionCmd() *cobra.Command {
-	return &cobra.Command{
-		Use:   "version",
-		Short: "Print the version",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			fmt.Fprintf(cmd.OutOrStdout(), "pixa %s (commit %s, built %s)\n", Version, Commit, Date)
-			return nil
-		},
-	}
 }
