@@ -1,0 +1,14 @@
+# Build output
+/pixa
+/dist/
+
+# Default download directory
+/pixabay/
+
+# Downloaded assets and their manifests
+.pixa-manifest.json
+
+# Editors
+.DS_Store
+.idea/
+.vscode/
