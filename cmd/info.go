@@ -147,7 +147,7 @@ with --preview.`,
 				if err != nil {
 					return err
 				}
-				img, err := f.Get(cmd.Context(), it.ThumbURL)
+				img, err := f.Get(cmd.Context(), it.PreviewFor(preview.HiRes(mode)))
 				if err != nil {
 					return fmt.Errorf("fetching preview for %d: %w", id, err)
 				}

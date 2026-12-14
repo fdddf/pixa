@@ -237,7 +237,7 @@ func (m *Model) loadThumb() tea.Cmd {
 	if !ok || it.ThumbURL == "" || m.opts.PreviewMode == preview.ModeNone {
 		return nil
 	}
-	url := it.ThumbURL
+	url := it.PreviewFor(preview.HiRes(m.opts.PreviewMode))
 	if url == m.thumbFor && m.thumb != nil {
 		return nil
 	}

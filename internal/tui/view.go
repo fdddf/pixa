@@ -193,7 +193,11 @@ func (m Model) previewView(width, rows int) string {
 		imgRows := max(rows-9, 3)
 		switch {
 		case m.thumb != nil:
-			out = append(out, preview.Render(m.thumb, m.opts.PreviewMode, inner, imgRows))
+			if rows, ok := preview.InlineRows(m.thumb, m.opts.PreviewMode, inner, imgRows); ok {
+				out = append(out, rows...)
+			} else {
+				out = append(out, preview.Render(m.thumb, m.opts.PreviewMode, inner, imgRows))
+			}
 		case it.ThumbURL == "":
 			out = append(out, styDim.Render("(no preview)"))
 		default:

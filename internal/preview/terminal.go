@@ -67,11 +67,22 @@ func Detect() Mode {
 		return ModeKitty
 	case prog == "vscode":
 		return ModeITerm
+	case prog == "termon": // ServerPanel: xterm.js image addon, iTerm2 + Sixel
+		return ModeITerm
 	}
 	if strings.Contains(term, "256color") || os.Getenv("COLORTERM") != "" {
 		return ModeBlocks
 	}
 	return ModeASCII
+}
+
+// HiRes reports whether mode draws real pixels, so a larger source image is
+// worth fetching. ModeAuto is resolved first.
+func HiRes(mode Mode) bool {
+	if mode == ModeAuto {
+		mode = Detect()
+	}
+	return mode == ModeITerm || mode == ModeKitty
 }
 
 // Inline renders an image using a terminal graphics protocol. The returned

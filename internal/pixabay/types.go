@@ -117,23 +117,35 @@ func (v Variant) Label() string {
 // Item is the unified view of an image or video hit used by the TUI,
 // the downloader and the JSON output, so those never branch on Kind.
 type Item struct {
-	Kind          Kind      `json:"kind"`
-	ID            int       `json:"id"`
-	PageURL       string    `json:"page_url"`
-	Type          string    `json:"type"`
-	Tags          []string  `json:"tags"`
-	User          string    `json:"user"`
-	UserID        int       `json:"user_id"`
-	UserURL       string    `json:"user_url"`
-	Views         int       `json:"views"`
-	Downloads     int       `json:"downloads"`
-	Likes         int       `json:"likes"`
-	Comments      int       `json:"comments"`
-	Duration      int       `json:"duration,omitempty"` // seconds, videos only
-	ThumbURL      string    `json:"thumb_url"`
+	Kind      Kind     `json:"kind"`
+	ID        int      `json:"id"`
+	PageURL   string   `json:"page_url"`
+	Type      string   `json:"type"`
+	Tags      []string `json:"tags"`
+	User      string   `json:"user"`
+	UserID    int      `json:"user_id"`
+	UserURL   string   `json:"user_url"`
+	Views     int      `json:"views"`
+	Downloads int      `json:"downloads"`
+	Likes     int      `json:"likes"`
+	Comments  int      `json:"comments"`
+	Duration  int      `json:"duration,omitempty"` // seconds, videos only
+	ThumbURL  string   `json:"thumb_url"`
+	// PreviewURL is a sharper preview (~640px) for terminals that draw real
+	// pixels; ThumbURL (150px for images) is enough for half-blocks.
+	PreviewURL    string    `json:"preview_url,omitempty"`
 	Variants      []Variant `json:"variants"`
 	IsAIGenerated bool      `json:"is_ai_generated"`
 	NoAITraining  bool      `json:"no_ai_training"`
+}
+
+// PreviewFor returns the preview URL that suits mode: the sharper one for
+// pixel-based graphics protocols, the small thumbnail otherwise.
+func (it Item) PreviewFor(hiRes bool) string {
+	if hiRes && it.PreviewURL != "" {
+		return it.PreviewURL
+	}
+	return it.ThumbURL
 }
 
 // TagString joins tags the way Pixabay presents them.
@@ -217,7 +229,7 @@ func (h ImageHit) Item() Item {
 		Kind: KindImage, ID: h.ID, PageURL: h.PageURL, Type: h.Type,
 		Tags: splitTags(h.Tags), User: h.User, UserID: h.UserID, UserURL: h.UserURL,
 		Views: h.Views, Downloads: h.Downloads, Likes: h.Likes, Comments: h.Comments,
-		ThumbURL: h.PreviewURL, Variants: vs,
+		ThumbURL: h.PreviewURL, PreviewURL: h.WebformatURL, Variants: vs,
 		IsAIGenerated: h.IsAIGenerated, NoAITraining: h.NoAITraining,
 	}
 }
@@ -278,7 +290,7 @@ func (h VideoHit) Item() Item {
 		Kind: KindVideo, ID: h.ID, PageURL: h.PageURL, Type: h.Type,
 		Tags: splitTags(h.Tags), User: h.User, UserID: h.UserID, UserURL: h.UserURL,
 		Views: h.Views, Downloads: h.Downloads, Likes: h.Likes, Comments: h.Comments,
-		Duration: h.Duration, ThumbURL: thumb, Variants: vs,
+		Duration: h.Duration, ThumbURL: thumb, PreviewURL: thumb, Variants: vs,
 		IsAIGenerated: h.IsAIGenerated, NoAITraining: h.NoAITraining,
 	}
 }

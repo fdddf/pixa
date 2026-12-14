@@ -188,3 +188,32 @@ func TestDecodePNG(t *testing.T) {
 		t.Errorf("decoded %v", img.Bounds())
 	}
 }
+
+func TestInlineRowsOneStripPerRow(t *testing.T) {
+	img := testImage(640, 427)
+	for _, mode := range []Mode{ModeITerm, ModeKitty} {
+		lines, ok := InlineRows(img, mode, 40, 20)
+		if !ok {
+			t.Fatalf("%s: InlineRows not ok", mode)
+		}
+		_, h := BlockSize(img.Bounds(), 40, 20)
+		if len(lines) != h {
+			t.Errorf("%s: %d lines, want %d", mode, len(lines), h)
+		}
+		for i, l := range lines {
+			if strings.Contains(l, "\n") {
+				t.Fatalf("%s: row %d contains a newline", mode, i)
+			}
+			if !strings.HasPrefix(l, "\x1b7") || !strings.Contains(l, "\x1b8\x1b[") {
+				t.Errorf("%s: row %d does not restore and advance the cursor", mode, i)
+			}
+		}
+		again, _ := InlineRows(img, mode, 40, 20)
+		if &again[0] != &lines[0] {
+			t.Errorf("%s: second call was not served from the cache", mode)
+		}
+	}
+	if _, ok := InlineRows(img, ModeBlocks, 40, 20); ok {
+		t.Error("blocks mode should not produce inline rows")
+	}
+}
